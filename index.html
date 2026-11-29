@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101426">
+<meta name="description" content="A personal XP economy for everyday quests and rewards.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Quest XP</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1b2742;--line:#2b3a5d;--text:#edf3ff;--muted:#9eaccb;--cyan:#52e0dc;--purple:#a78bfa;--gold:#ffd166;--green:#6ee7a8;--red:#ff718b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c2850 0,#0b1020 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}.wrap{max-width:760px;margin:auto;padding:18px 15px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 18px}.brand{font-weight:900;letter-spacing:.08em;font-size:1rem}.brand span{color:var(--cyan)}.level{font-size:.78rem;color:var(--gold);border:1px solid #66552b;padding:6px 10px;border-radius:99px;background:#302817}
+.hero{background:linear-gradient(135deg,#243765,#20204b 65%,#38275c);border:1px solid #52679b;border-radius:22px;padding:20px;box-shadow:0 15px 40px #0005;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff18;border-radius:50%;right:-60px;top:-80px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff05}.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#c2d6ff;font-weight:800}.balance{font-size:3rem;font-weight:950;line-height:1.1;margin:7px 0 4px;letter-spacing:-.04em}.balance small{font-size:1rem;color:var(--cyan);letter-spacing:0}.sub{color:#c1cde8;font-size:.85rem}.progress{height:9px;background:#111a31;border-radius:99px;overflow:hidden;margin:17px 0 7px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:99px;width:0}.progressrow{display:flex;justify-content:space-between;font-size:.72rem;color:#c1cde8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 20px}.stat{background:#121a2e;border:1px solid var(--line);border-radius:15px;padding:12px}.stat b{display:block;font-size:1.15rem}.stat span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}.sectionhead h2{font-size:1rem;margin:0;letter-spacing:.02em}.hint{font-size:.72rem;color:var(--muted)}
+.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#0c1325ed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));gap:5px}.tab{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:8px 4px;font-size:.7rem;font-weight:700}.tab .ico{display:block;font-size:1.2rem;margin-bottom:2px}.tab.active{background:#253252;color:var(--cyan)}
+.taskgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.task{background:linear-gradient(145deg,#192541,#121a2d);border:1px solid var(--line);border-radius:15px;padding:13px;text-align:left;min-height:93px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .12s,border-color .12s}.task:active{transform:scale(.98)}.task .name{font-weight:750;font-size:.87rem}.task .reward{font-weight:900;color:var(--cyan);font-size:.85rem}.task .meta{font-size:.67rem;color:var(--muted)}
+.btn{border:1px solid #53699b;background:linear-gradient(135deg,#354b7d,#4b3d83);padding:11px 14px;border-radius:12px;font-weight:800}.btn.primary{background:linear-gradient(135deg,#087f88,#5742a4);border-color:#4fcacb}.btn.ghost{background:#17223b;border-color:var(--line)}.btn.danger{background:#452334;border-color:#804158}.btn:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:#131c31;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:.76rem}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:.75rem;color:var(--muted);font-weight:700}.field input,.field select{width:100%;border:1px solid var(--line);background:#0c1427;color:var(--text);border-radius:10px;padding:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.rewarditem,.historyitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #263451}.rewarditem:last-child,.historyitem:last-child{border:0}.tag{font-size:.7rem;color:var(--gold);background:#382f1c;border:1px solid #67552a;border-radius:99px;padding:4px 8px;white-space:nowrap}
+.timer{font-size:2.5rem;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0}.empty{text-align:center;padding:25px 10px;color:var(--muted)}.hidden{display:none!important}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:95px;background:#26375b;border:1px solid #5871a5;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0008;z-index:10;font-weight:700;max-width:90%;text-align:center}
+@media(min-width:600px){.taskgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-top:25px}.balance{font-size:3.6rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">⚔ QUEST<span> XP</span></div><div class="level" id="levelBadge">LEVEL 1 · ROOKIE</div></header>
+  <main>
+    <section id="dashboard">
+      <div class="hero">
+        <div class="eyebrow">Your available XP</div>
+        <div class="balance"><span id="balance">0</span> <small>XP</small></div>
+        <div class="sub" id="minutesValue">= 0 minutes of unlocked recreation</div>
+        <div class="progress"><i id="levelProgress"></i></div>
+        <div class="progressrow"><span id="levelProgressText">0 / 100 XP to next level</span><span id="lifetimeXP">0 lifetime XP</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="todayXP">0</b><span>XP today</span></div>
+        <div class="stat"><b id="weekXP">0</b><span>XP this week</span></div>
+        <div class="stat"><b id="tasksDone">0</b><span>Tasks logged</span></div>
+      </div>
+      <div class="sectionhead"><h2>⚡ Daily quests</h2><span class="hint">Tap to claim XP</span></div>
+      <div class="taskgrid" id="quickTasks"></div>
+      <div class="sectionhead"><h2>🏋 Training grounds</h2><span class="hint">Earn by quantity</span></div>
+      <div class="panel">
+        <div class="field"><label for="miles">Miles of movement · 3 XP per mile</label><input id="miles" type="number" min="0" step="0.1" placeholder="e.g. 1.5"></div>
+        <div class="field"><label for="pushups">Pushups · 2 XP per 10 reps</label><input id="pushups" type="number" min="0" step="1" placeholder="Number of reps"></div>
+        <div class="field"><label for="situps">Sit-ups · 2 XP per 10 reps</label><input id="situps" type="number" min="0" step="1" placeholder="Number of reps"></div>
+        <button class="btn primary" style="width:100%" id="logExercise">Claim training XP</button>
+        <div class="hint" style="margin-top:8px">Movement can include walking, running, or other planned activity. Reps award proportional XP, rounded to 0.1 XP.</div>
+      </div>
+      <div class="sectionhead"><h2>🎯 Active reward timer</h2></div>
+      <div class="panel" id="activeTimer"><div class="empty">No reward timer running. Visit the Reward Shop to redeem XP.</div></div>
+    </section>
+    <section id="shop" class="hidden">
+      <div class="sectionhead"><h2>🎮 Reward shop</h2><span class="hint">2 minutes per XP</span></div>
+      <div class="hero" style="padding:16px;margin-bottom:12px"><div class="eyebrow">Spendable balance</div><div class="balance" style="font-size:2.3rem"><span id="shopBalance">0</span> <small>XP</small></div><div class="sub">Choose a reward and redeem your earned time.</div></div>
+      <div class="panel">
+        <div class="row"><b>🎮 Video games</b><span class="tag">2 min / XP</span></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn ghost redeem" data-minutes="15">15 min · 8 XP</button>
+          <button class="btn ghost redeem" data-minutes="30">30 min · 15 XP</button>
+          <button class="btn ghost redeem" data-minutes="60">60 min · 30 XP</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row"><b>📺 Television</b><span class="tag">2 min / XP</span></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn ghost redeem" data-minutes="15">15 min · 8 XP</button>
+          <button class="btn ghost redeem" data-minutes="30">30 min · 15 XP</button>
+          <button class="btn ghost redeem" data-minutes="60">60 min · 30 XP</button>
+        </div>
+      </div>
+      <div class="panel">
+        <b>✨ Other activity</b>
+        <div class="field"><label for="customMinutes">Minutes to redeem</label><input id="customMinutes" type="number" min="1" step="1" placeholder="Enter minutes"></div>
+        <button class="btn primary" id="customRedeem">Redeem custom time</button>
+      </div>
+      <div class="panel"><div class="row"><b>Current reward</b><span class="tag" id="timerRewardName">None</span></div><div class="timer" id="shopTimer">--:--</div><div class="actions"><button class="btn ghost" id="stopTimer">Dismiss timer</button></div><div class="hint" style="margin-top:8px">The timer tracks your redeemed activity time. It does not block other apps.</div></div>
+    </section>
+    <section id="history" class="hidden">
+      <div class="sectionhead"><h2>📜 Quest log</h2><span class="hint">Your activity history</span></div>
+      <div class="panel" id="historyList"></div>
+    </section>
+    <section id="settings" class="hidden">
+      <div class="sectionhead"><h2>🛠 Guild settings</h2></div>
+      <div class="panel">
+        <b>XP task values</b><p class="muted small">Adjust the reward values as you calibrate the system.</p>
+        <div id="taskSettings"></div>
+      </div>
+      <div class="panel">
+        <b>Save data</b><p class="muted small">Your data is stored on this device in this browser.</p>
+        <div class="actions"><button class="btn ghost" id="exportData">Export backup</button><label class="btn ghost" for="importFile">Import backup</label><input class="hidden" id="importFile" type="file" accept="application/json"></div>
+      </div>
+      <div class="panel">
+        <b>Reset game data</b><p class="muted small">This permanently clears your balance and history on this device.</p><button class="btn danger" id="resetData">Reset all data</button>
+      </div>
+    </section>
+  </main>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard"><span class="ico">⚔️</span>Quests</button>
+<button class="tab" data-tab="shop"><span class="ico">🎁</span>Rewards</button>
+<button class="tab" data-tab="history"><span class="ico">📜</span>Quest Log</button>
+<button class="tab" data-tab="settings"><span class="ico">⚙️</span>Settings</button>
+</nav>
+<div id="toast" class="toast hidden"></div>
+<script>
+const DEFAULT_TASKS=[
+ {id:"shower",name:"Shower",xp:4,category:"Personal maintenance",icon:"🚿"},
+ {id:"teeth",name:"Brush teeth",xp:2,category:"Personal maintenance",icon:"🪥"},
+ {id:"session",name:"Complete work session note",xp:4,category:"Work & college",icon:"📝"},
+ {id:"module",name:"Complete college module",xp:15,category:"Work & college",icon:"🎓"},
+ {id:"discussion",name:"Complete discussion response",xp:8,category:"Work & college",icon:"💬"},
+ {id:"laundry",name:"Complete load of laundry",xp:6,category:"Household",icon:"🧺"},
+ {id:"groceries",name:"Grocery shopping",xp:8,category:"Household",icon:"🛒"},
+ {id:"meal",name:"Prepare one meal",xp:4,category:"Household",icon:"🍲"}
+];
+const KEY="questXP.v1";
+const today=()=>new Date().toISOString().slice(0,10);
+const initial=()=>({balance:0,lifetime:0,tasks:DEFAULT_TASKS,history:[],timer:null});
+let state=load();
+function load(){try{return {...initial(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return initial()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function fmt(n){return Number(n.toFixed(1)).toString()}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),2200)}
+function log(type,label,xp,extra={}){const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,label,xp,at:new Date().toISOString(),...extra};state.history.unshift(entry);return entry}
+function earn(label,xp){if(!(xp>0))return;state.balance=+(state.balance+xp).toFixed(1);state.lifetime=+(state.lifetime+xp).toFixed(1);log("earn",label,xp);save();toast("Quest complete! +"+fmt(xp)+" XP")}
+function redeem(minutes,name){minutes=Math.floor(Number(minutes));if(!Number.isFinite(minutes)||minutes<1)return toast("Enter a valid number of minutes.");const cost=Math.ceil(minutes/2);if(state.balance+1e-8<cost)return toast("Not enough XP. This reward costs "+cost+" XP.");state.balance=+(state.balance-cost).toFixed(1);state.timer={name,endsAt:Date.now()+minutes*60000,minutes};log("spend",name+" · "+minutes+" minutes",-cost,{minutes});save();toast("Reward unlocked! "+minutes+" minutes");}
+function remaining(){return state.timer?Math.max(0,state.timer.endsAt-Date.now()):0}
+function timeText(ms){let s=Math.ceil(ms/1000),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")}
+function render(){
+ document.getElementById("balance").textContent=fmt(state.balance);
+ document.getElementById("minutesValue").textContent="= "+Math.floor(state.balance*2)+" minutes of unlocked recreation";
+ document.getElementById("shopBalance").textContent=fmt(state.balance);
+ const level=Math.floor(state.lifetime/100)+1,within=state.lifetime%100;
+ document.getElementById("levelBadge").textContent="LEVEL "+level+" · "+(["ROOKIE","SCOUT","RANGER","VANGUARD","CHAMPION","LEGEND"][Math.min(5,level-1)]);
+ document.getElementById("levelProgress").style.width=within+"%";
+ document.getElementById("levelProgressText").textContent=fmt(within)+" / 100 XP to next level";
+ document.getElementById("lifetimeXP").textContent=fmt(state.lifetime)+" lifetime XP";
+ const d=today(),weekStart=new Date();weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));weekStart.setHours(0,0,0,0);
+ const earned=state.history.filter(x=>x.type==="earn");
+ document.getElementById("todayXP").textContent=fmt(earned.filter(x=>x.at.slice(0,10)===d).reduce((a,x)=>a+x.xp,0));
+ document.getElementById("weekXP").textContent=fmt(earned.filter(x=>new Date(x.at)>=weekStart).reduce((a,x)=>a+x.xp,0));
+ document.getElementById("tasksDone").textContent=earned.length;
+ document.getElementById("quickTasks").innerHTML=state.tasks.map(t=>`<button class="task" data-task="${t.id}"><span class="name">${t.icon||"⭐"} ${esc(t.name)}</span><span class="row"><span class="meta">Claim quest</span><span class="reward">+${fmt(t.xp)} XP</span></span></button>`).join("");
+ document.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{const t=state.tasks.find(x=>x.id===b.dataset.task);if(t)earn(t.name,t.xp)});
+ const active=document.getElementById("activeTimer");
+ active.innerHTML=state.timer?`<div class="row"><b>${esc(state.timer.name)}</b><span class="tag">REDEEMED</span></div><div class="timer">${timeText(remaining())}</div><div class="hint">Your activity time is counting down.</div>`:`<div class="empty">No reward timer running. Visit the Reward Shop to redeem XP.</div>`;
+ document.getElementById("shopTimer").textContent=state.timer?timeText(remaining()):"--:--";
+ document.getElementById("timerRewardName").textContent=state.timer?state.timer.name:"None";
+ document.querySelectorAll(".redeem").forEach(b=>{const m=+b.dataset.minutes;b.disabled=state.balance<Math.ceil(m/2);b.onclick=()=>redeem(m,b.closest(".panel").querySelector("b").textContent.replace(/[^\w ]/g,"").trim())});
+ document.getElementById("historyList").innerHTML=state.history.length?state.history.slice(0,100).map(x=>`<div class="historyitem"><div><b>${esc(x.label)}</b><div class="muted small">${new Date(x.at).toLocaleString()}</div></div><strong style="color:${x.xp>=0?"var(--green)":"var(--gold)"}">${x.xp>0?"+":""}${fmt(x.xp)} XP</strong></div>`).join(""):`<div class="empty">No quests completed yet. Your adventure starts here.</div>`;
+ document.getElementById("taskSettings").innerHTML=state.tasks.map((t,i)=>`<div class="field"><label>${esc(t.name)} · XP</label><input type="number" min="0" step=".5" value="${t.xp}" data-xp="${i}"></div>`).join("");
+ document.querySelectorAll("[data-xp]").forEach(inp=>inp.onchange=()=>{let t=state.tasks[+inp.dataset.xp],v=Number(inp.value);if(Number.isFinite(v)&&v>=0){t.xp=v;save();toast("Quest value updated.")}});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["dashboard","shop","history","settings"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));render()});
+document.getElementById("logExercise").onclick=()=>{let miles=Math.max(0,Number(document.getElementById("miles").value)||0),push=Math.max(0,Math.floor(Number(document.getElementById("pushups").value)||0)),sit=Math.max(0,Math.floor(Number(document.getElementById("situps").value)||0));let xp=+(miles*3+push*.2+sit*.2).toFixed(1);if(!xp)return toast("Enter some movement or reps first.");let bits=[];if(miles)bits.push(fmt(miles)+" mile(s)");if(push)bits.push(push+" pushups");if(sit)bits.push(sit+" sit-ups");earn("Training: "+bits.join(", "),xp);["miles","pushups","situps"].forEach(id=>document.getElementById(id).value="")};
+document.querySelectorAll(".redeem").forEach(b=>b.onclick=()=>{});
+document.getElementById("customRedeem").onclick=()=>{let m=Number(document.getElementById("customMinutes").value);redeem(m,"Other activity");document.getElementById("customMinutes").value=""};
+document.getElementById("stopTimer").onclick=()=>{if(state.timer){state.timer=null;save();toast("Timer dismissed. Unused time is not refunded.")}};
+document.getElementById("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="quest-xp-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importFile").onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.history)||!Array.isArray(obj.tasks)||typeof obj.balance!=="number")throw Error();state={...initial(),...obj};save();toast("Backup restored.")}catch{toast("That backup file could not be read.")}e.target.value=""};
+document.getElementById("resetData").onclick=()=>{if(confirm("Reset all XP, tasks, timer, and history? This cannot be undone.")){state=initial();save();toast("Game data reset.")}};
+setInterval(()=>{if(state.timer){if(remaining()<=0){state.timer=null;save();toast("Reward time complete!")}else{document.getElementById("shopTimer").textContent=timeText(remaining());const a=document.querySelector("#activeTimer .timer");if(a)a.textContent=timeText(remaining())}}},1000);
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
